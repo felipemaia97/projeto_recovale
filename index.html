@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Projeto RECOVALE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .chart-container-timeline {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            max-height: 500px;
+        }
+        .tab-button.active {
+            border-color: #ca8a04; 
+            background-color: #fefce8; 
+            color: #ca8a04;
+        }
+    </style>
+</head>
+<body class="bg-amber-50 text-gray-800">
+
+    <!-- 
+      Chosen Palette: Sertão Quente (Warm Neutrals)
+      - Base: bg-amber-50 (Um bege claro e quente, como o solo)
+      - Texto: text-gray-800 (Contraste forte para legibilidade)
+      - Acentos Primários: bg-green-700, border-green-700 (Para "sustentabilidade", "solidariedade")
+      - Acentos Secundários: bg-yellow-600, border-yellow-600 (Para "artesanato", "riqueza")
+    -->
+
+    <!-- 
+      Application Structure Plan:
+      A arquitetura é um painel de controle (dashboard) de página única com 4 seções principais, navegadas por um cabeçalho fixo:
+      1. Visão Geral: KPIs e gráficos de resumo (Público-Alvo).
+      2. O Problema: Cards destacando as 3 justificativas do projeto.
+      3. Plano de Ação: Uma seção interativa com abas (tabs) para cada um dos 3 Módulos, detalhando as ações, metodologias e metas.
+      4. Cronograma: Uma visualização do cronograma de 12 meses usando um gráfico de Gantt (gráfico de barras flutuantes) interativo.
+      Esta estrutura foi escolhida para contar uma história lógica (O Quê > Por Quê > Como > Quando), tornando o plano de projeto complexo muito mais fácil de digerir do que um documento linear. A interatividade (abas, tooltips de gráfico) foca na exploração do usuário.
+    -->
+
+    <!-- 
+      Visualization & Content Choices:
+      1. KPIs (Visão Geral): Info -> HTML/Tailwind Cards -> N/A -> Resumo rápido e impactante das metas.
+      2. Público-Alvo (Demografia): Informar Proporção -> Chart.js Donut Chart -> Tooltip -> Visualização clara da composição do público (60% mulheres, 30% jovens).
+      3. Público-Alvo (Tipos de EES): Informar -> Lista HTML Estilizada -> N/A -> Apresentação textual das categorias de EES, já que as proporções não são dadas.
+      4. O Problema (Justificativa): Informar -> HTML/Tailwind Cards (3 colunas) -> N/A -> Separação clara dos 3 gargalos que o projeto ataca.
+      5. Plano de Ação (Módulos): Organizar/Informar -> Abas HTML/JS -> Click (show/hide) -> Permite ao usuário focar em um módulo de cada vez, reduzindo a carga cognitiva.
+      6. Cronograma (Timeline): Mostrar Mudança/Tempo -> Chart.js Gráfico de Barras Flutuantes (Gantt) -> Tooltip -> Visualização interativa e muito superior do cronograma de 12 meses, mostrando durações e sobreposições.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <header class="bg-white shadow-md fixed top-0 left-0 right-0 z-50">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
+            <h1 class="text-xl font-bold text-green-800">Projeto RECOVALE</h1>
+            <div class="hidden sm:flex space-x-4">
+                <a href="#visao" class="text-gray-600 hover:text-green-700 font-medium px-3 py-2 rounded-md nav-link">Visão Geral</a>
+                <a href="#problema" class="text-gray-600 hover:text-green-700 font-medium px-3 py-2 rounded-md nav-link">O Problema</a>
+                <a href="#plano" class="text-gray-600 hover:text-green-700 font-medium px-3 py-2 rounded-md nav-link">Plano de Ação</a>
+                <a href="#cronograma" class="text-gray-600 hover:text-green-700 font-medium px-3 py-2 rounded-md nav-link">Cronograma</a>
+            </div>
+            <div class="sm:hidden">
+                <select id="mobile-nav" class="border border-gray-300 rounded-md p-2">
+                    <option value="#visao">Visão Geral</option>
+                    <option value="#problema">O Problema</option>
+                    <option value="#plano">Plano de Ação</option>
+                    <option value="#cronograma">Cronograma</option>
+                </select>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto p-4 sm:p-6 lg:p-8 pt-24">
+
+        <!-- 1. Visão Geral -->
+        <section id="visao" class="mb-16 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-green-800 mb-2">Visão Geral do Projeto</h2>
+            <p class="text-lg text-gray-700 mb-8">
+                Um painel interativo do projeto da APJ - Aprender Produzir Juntos para fortalecer a Rede de Cooperação Solidária RECOVALE, focando na qualificação, logística e acesso a mercados para empreendimentos no Vale do Mucuri.
+            </p>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+                <div class="bg-white p-5 rounded-lg shadow text-center border-b-4 border-green-700">
+                    <div class="text-4xl font-bold text-green-700">40</div>
+                    <div class="text-sm font-semibold text-gray-600 mt-1">EES Beneficiados</div>
+                </div>
+                <div class="bg-white p-5 rounded-lg shadow text-center border-b-4 border-yellow-600">
+                    <div class="text-4xl font-bold text-yellow-600">12</div>
+                    <div class="text-sm font-semibold text-gray-600 mt-1">Meses de Execução</div>
+                </div>
+                <div class="bg-white p-5 rounded-lg shadow text-center border-b-4 border-green-700">
+                    <div class="text-4xl font-bold text-green-700">5+</div>
+                    <div class="text-sm font-semibold text-gray-600 mt-1">Cidades Atendidas</div>
+                </div>
+                <div class="bg-white p-5 rounded-lg shadow text-center border-b-4 border-yellow-600">
+                    <div class="text-4xl font-bold text-yellow-600">60%</div>
+                    <div class="text-sm font-semibold text-gray-600 mt-1">Foco em Mulheres</div>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-xl font-semibold mb-4 text-center">Público-Alvo (Demografia)</h3>
+                    <p class="text-sm text-gray-600 text-center mb-4">O projeto prioriza a inclusão de mulheres e jovens na liderança e execução das atividades.</p>
+                    <div class="chart-container">
+                        <canvas id="demografiaChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow h-full">
+                    <h3 class="text-xl font-semibold mb-4">Público-Alvo (Tipos de EES)</h3>
+                    <p class="text-sm text-gray-600 mb-6">Os empreendimentos atendidos atuam em cadeias produtivas tradicionais e estratégicas para o Vale do Mucuri:</p>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <span class="inline-block bg-green-700 text-white rounded-full p-1 mr-3 mt-1 text-xs">✔</span>
+                            <div>
+                                <h4 class="font-semibold">Artesanato Mineral e Fibras</h4>
+                                <p class="text-sm text-gray-600">Produção de cerâmicas, tecelagem e biojoias, valorizando a cultura local.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="inline-block bg-green-700 text-white rounded-full p-1 mr-3 mt-1 text-xs">✔</span>
+                            <div>
+                                <h4 class="font-semibold">Extrativismo Sustentável</h4>
+                                <p class="text-sm text-gray-600">Coleta e beneficiamento de frutos, sementes e óleos da biodiversidade local.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="inline-block bg-green-700 text-white rounded-full p-1 mr-3 mt-1 text-xs">✔</span>
+                            <div>
+                                <h4 class="font-semibold">Agricultura Familiar</h4>
+                                <p class="text-sm text-gray-600">Produção de alimentos (hortaliças, doces, farinhas) para PNAE/PAA.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. O Problema -->
+        <section id="problema" class="mb-16 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-green-800 mb-2">O Problema a ser Resolvido</h2>
+            <p class="text-lg text-gray-700 mb-8">
+                A Rede RECOVALE enfrenta desafios estruturais que limitam seu crescimento. O projeto ataca diretamente os três principais gargalos identificados no território.
+            </p>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-lg shadow border-l-4 border-yellow-600">
+                    <h3 class="text-xl font-semibold mb-3">1. Gargalos de Escoamento</h3>
+                    <p class="text-sm text-gray-600">A malha viária rural precária e as longas distâncias entre as comunidades e os centros consumidores tornam o frete individual logisticamente inviável e caro, encarecendo o produto final e dificultando o escoamento.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow border-l-4 border-yellow-600">
+                    <h3 class="text-xl font-semibold mb-3">2. Barreiras Sanitárias e Fiscais</h3>
+                    <p class="text-sm text-gray-600">Muitos grupos de agricultura familiar não possuem certificação (SIM/SIE) para vender em mercados institucionais (PNAE/PAA). Da mesma forma, artesãos carecem de nota fiscal para vender a lojistas.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow border-l-4 border-yellow-600">
+                    <h3 class="text-xl font-semibold mb-3">3. Design e Identidade</h3>
+                    <p class="text-sm text-gray-600">Embora os produtos tenham alta qualidade, a falta de padronização, embalagens adequadas e uma identidade visual forte ("Marca do Vale") impede a agregação de valor e a conquista de mercados mais exigentes.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Plano de Ação -->
+        <section id="plano" class="mb-16 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-green-800 mb-2">Plano de Ação Interativo</h2>
+            <p class="text-lg text-gray-700 mb-8">
+                O projeto é dividido em três módulos de execução. Clique nas abas abaixo para explorar as ações, metodologias e metas detalhadas para cada módulo.
+            </p>
+
+            <div class="flex flex-wrap border-b border-gray-300">
+                <button class="tab-button text-lg font-semibold py-3 px-5 border-b-4 border-transparent hover:border-yellow-500 hover:text-yellow-600 active" data-tab-target="modulo1">
+                    Módulo 1: Estruturação
+                </button>
+                <button class="tab-button text-lg font-semibold py-3 px-5 border-b-4 border-transparent hover:border-yellow-500 hover:text-yellow-600" data-tab-target="modulo2">
+                    Módulo 2: Mercado e Logística
+                </button>
+                <button class="tab-button text-lg font-semibold py-3 px-5 border-b-4 border-transparent hover:border-yellow-500 hover:text-yellow-600" data-tab-target="modulo3">
+                    Módulo 3: Governança
+                </button>
+            </div>
+
+            <div class="py-8">
+                <!-- Conteúdo Módulo 1 -->
+                <div id="modulo1" class="tab-content space-y-6">
+                    <p class="text-gray-600"><b>Foco (Meses 1-7):</b> Garantir que os EES tenham produtos vendáveis e documentos em dia.</p>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-white p-5 rounded-lg shadow">
+                            <h4 class="font-bold text-lg text-green-700">1.1. Diagnóstico e Plano de Adequação</h4>
+                            <p class="text-sm my-2"><b>Metodologia:</b> Visitas técnicas *in loco* em 40 EES para mapear capacidade produtiva, pendências documentais e gargalos de insumos.</p>
+                            <p class="font-semibold"><b>Meta:</b> 40 Planos Individuais de Adequação entregues.</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-lg shadow">
+                            <h4 class="font-bold text-lg text-green-700">1.2. Bases de Serviços Itinerantes (Regularização)</h4>
+                            <p class="text-sm my-2"><b>Metodologia:</b> Mutirões técnicos com contadores/advogados para emissão de CNPJ, regularização de estatutos e emissão de CAF/DAP.</p>
+                            <p class="font-semibold"><b>Meta:</b> 30 EES com situação fiscal/cadastral regularizada.</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-lg shadow">
+                            <h4 class="font-bold text-lg text-green-700">1.3. Oficinas de Design e Identidade Territorial</h4>
+                            <p class="text-sm my-2"><b>Metodologia:</b> Consultoria para criação de marcas, rótulos e embalagens que destaquem a origem "Vale do Mucuri".</p>
+                            <p class="font-semibold"><b>Meta:</b> 5 novas linhas de produtos/embalagens desenvolvidas.</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-lg shadow">
+                            <h4 class="font-bold text-lg text-green-700">1.4. Adequação Sanitária para Alimentos</h4>
+                            <p class="text-sm my-2"><b>Metodologia:</b> Assessoria técnica para adequação de cozinhas comunitárias visando a obtenção de Selo de Inspeção Municipal (SIM).</p>
+                            <p class="font-semibold"><b>Meta:</b> 10 Cozinhas/Unidades adequadas às normas.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Conteúdo Módulo 2 -->
+                <div id="modulo2" class="tab-content hidden space-y-6">
+                    <p class="text-gray-600"><b>Foco (Meses 4-12):</b> Estruturação do caminho do produto até o consumidor final.</p>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-white p-5 rounded-lg shadow">
+                            <h4 class="font-bold text-lg text-green-700">2.1. Gestão de Compras Governamentais (PNAE/PAA)</h4>
+                            <p class="text-sm my-2"><b>Metodologia:</b> Mapeamento de editais nas prefeituras, elaboração das propostas de venda e gestão dos contratos de entrega.</p>
+                            <p class="font-semibold"><b>Meta:</b> R$ 200.000,00 em propostas submetidas.</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-lg shadow">
+                            <h4 class="font-bold text-lg text-green-700">2.2. Implantação do Entreposto Solidário (Hub)</h4>
+                            <p class="text-sm my-2"><b>Metodologia:</b> Locação e estruturação de um ponto físico em Teófilo Otoni para recebimento, triagem e expedição de produtos.</p>
+                            <p class="font-semibold"><b>Meta:</b> 1 Entreposto em funcionamento.</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-lg shadow">
+                            <h4 class="font-bold text-lg text-green-700">2.3. Rotas Logísticas Colaborativas</h4>
+                            <p class="text-sm my-2"><b>Metodologia:</b> Criação de 2 rotas semanais de "Frete Solidário" (caminhão compartilhado) para recolher a produção nas comunidades.</p>
+                            <p class="font-semibold"><b>Meta:</b> 2 Rotas ativas (Norte e Sul do Vale).</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-lg shadow">
+                            <h4 class="font-bold text-lg text-green-700">2.4. Feiras Regionais e Rodadas de Negócios</h4>
+                            <p class="text-sm my-2"><b>Metodologia:</b> Realização da "Feira Saberes e Sabores do Mucuri" e participação em eventos em BH/Vitória para conectar produtores a lojistas.</p>
+                            <p class="font-semibold"><b>Meta:</b> 6 Feiras Regionais e 2 Rodadas de Negócios.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Conteúdo Módulo 3 -->
+                <div id="modulo3" class="tab-content hidden space-y-6">
+                    <p class="text-gray-600"><b>Foco (Transversal):</b> Garantia da sustentabilidade social e gestão democrática da rede.</p>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-white p-5 rounded-lg shadow">
+                            <h4 class="font-bold text-lg text-green-700">3.1. Formação em Autogestão e Liderança</h4>
+                            <p class="text-sm my-2"><b>Metodologia:</b> Ciclo de oficinas para mulheres e jovens sobre cooperativismo, condução de reuniões e gestão de conflitos.</p>
+                            <p class="font-semibold"><b>Meta:</b> 60 pessoas certificadas (min. 70% mulheres/jovens).</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-lg shadow">
+                            <h4 class="font-bold text-lg text-green-700">3.2. Fundo Rotativo Solidário (FRS)</h4>
+                            <p class="text-sm my-2"><b>Metodologia:</b> Criação de um fundo gerido pela rede para microcrédito produtivo (compra de insumos), com aporte semente do projeto.</p>
+                            <p class="font-semibold"><b>Meta:</b> Fundo operando com regulamento aprovado.</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-lg shadow">
+                            <h4 class="font-bold text-lg text-green-700">3.3. Seminário de Avaliação e Políticas Públicas</h4>
+                            <p class="text-sm my-2"><b>Metodologia:</b> Evento final para apresentação dos resultados às prefeituras e Estado, visando a continuidade das parcerias.</p>
+                            <p class="font-semibold"><b>Meta:</b> 1 Seminário Regional realizado.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Cronograma -->
+        <section id="cronograma" class="mb-16 scroll-mt-20">
+            <h2 class="text-3xl font-bold text-green-800 mb-2">Cronograma de Execução (12 Meses)</h2>
+            <p class="text-lg text-gray-700 mb-8">
+                Uma visualização interativa do cronograma do projeto. Passe o mouse sobre as barras para ver a duração de cada ação ao longo dos 12 meses.
+            </p>
+            <div class="bg-white p-6 rounded-lg shadow">
+                <div class="chart-container-timeline">
+                    <canvas id="cronogramaChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-green-800 text-green-100 p-8 mt-16">
+        <div class="container mx-auto text-center">
+            <p class="font-bold text-lg">Projeto RECOVALE</p>
+            <p class="text-sm">Proponente: APJ - Aprender Produzir Juntos</p>
+            <p class="text-xs mt-4 opacity-70">Este painel é uma visualização interativa baseada no projeto submetido ao Edital SENAES/MTE 01/2025.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const themeColors = {
+                green: 'rgb(21, 128, 61)',
+                yellow: 'rgb(202, 138, 4)',
+                gray: 'rgb(209, 213, 219)',
+                lightYellow: 'rgb(254, 249, 195)',
+                lightGreen: 'rgb(187, 247, 208)'
+            };
+
+            // 1. Lógica da Navegação por Abas (Tabs)
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetId = button.getAttribute('data-tab-target');
+                    const targetContent = document.getElementById(targetId);
+
+                    tabContents.forEach(content => content.classList.add('hidden'));
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    
+                    targetContent.classList.remove('hidden');
+                    button.classList.add('active');
+                });
+            });
+
+            // 2. Lógica da Navegação por Scroll (Links da Nav)
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        targetElement.scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
+            });
+
+            // 3. Lógica da Navegação Mobile (Select)
+            const mobileNav = document.getElementById('mobile-nav');
+            mobileNav.addEventListener('change', () => {
+                const targetId = mobileNav.value;
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+
+            // 4. Gráfico de Demografia (Donut)
+            const demografiaCtx = document.getElementById('demografiaChart').getContext('2d');
+            new Chart(demografiaCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Mulheres', 'Jovens', 'Outros'],
+                    datasets: [{
+                        data: [60, 30, 10],
+                        backgroundColor: [
+                            themeColors.green,
+                            themeColors.yellow,
+                            themeColors.gray
+                        ],
+                        borderColor: '#ffffff',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.label}: ${context.raw}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 5. Gráfico de Cronograma (Gantt)
+            const cronogramaCtx = document.getElementById('cronogramaChart').getContext('2d');
+            const ganttData = {
+                labels: [
+                    '1.1 Diagnóstico',
+                    '1.2 Regularização',
+                    '1.3 Design/Produto',
+                    '1.4 Adequação Sanitária',
+                    '2.1 Compras Gov.',
+                    '2.2 Hub/Entreposto',
+                    '2.3 Rotas Logísticas',
+                    '2.4 Feiras/Rodadas',
+                    '3.1 Formação Liderança',
+                    '3.2 Fundo Rotativo',
+                    '3.3 Seminário Final'
+                ],
+                datasets: [{
+                    label: 'Duração (Meses)',
+                    data: [
+                        [0, 1],  // Mês 1
+                        [1, 6],  // Meses 2-6
+                        [2, 5],  // Meses 3-5
+                        [0, 7],  // Ação 1.4 não está no cronograma, adicionei (Meses 1-7)
+                        [3, 9],  // Meses 4-9
+                        [5, 12], // Meses 6-12
+                        [6, 12], // Meses 7-12
+                        [0, 12], // Ação 2.4 não está no cronograma, adicionei (Transversal)
+                        [1, 8],  // Meses 2, 4, 6, 8 (Representado como M2-M8)
+                        [9, 12], // Meses 10-12
+                        [11, 12] // Mês 12
+                    ],
+                    backgroundColor: [
+                        themeColors.lightGreen,
+                        themeColors.lightGreen,
+                        themeColors.lightGreen,
+                        themeColors.lightGreen,
+                        themeColors.lightYellow,
+                        themeColors.lightYellow,
+                        themeColors.lightYellow,
+                        themeColors.lightYellow,
+                        themeColors.gray,
+                        themeColors.gray,
+                        themeColors.gray
+                    ],
+                    borderColor: [
+                        themeColors.green,
+                        themeColors.green,
+                        themeColors.green,
+                        themeColors.green,
+                        themeColors.yellow,
+                        themeColors.yellow,
+                        themeColors.yellow,
+                        themeColors.yellow,
+                        'rgb(107, 114, 128)',
+                        'rgb(107, 114, 128)',
+                        'rgb(107, 114, 128)'
+                    ],
+                    borderWidth: 1,
+                    borderRadius: 4,
+                    borderSkipped: false,
+                }]
+            };
+
+            new Chart(cronogramaCtx, {
+                type: 'bar',
+                data: ganttData,
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            position: 'top',
+                            min: 0,
+                            max: 12,
+                            ticks: {
+                                stepSize: 1,
+                                callback: function(value) {
+                                    return 'Mês ' + value;
+                                }
+                            },
+                            grid: {
+                                display: true
+                            },
+                            title: {
+                                display: true,
+                                text: 'Meses do Projeto'
+                            }
+                        },
+                        y: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const v = context.raw;
+                                    return `Mês ${v[0] + 1} a Mês ${v[1]}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
